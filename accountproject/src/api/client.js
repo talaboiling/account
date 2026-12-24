@@ -38,6 +38,7 @@ export const api = {
   login: (email, password) => request('/auth/login', { method: 'POST', body: { email, password } }),
   register: data => request('/auth/register', { method: 'POST', body: data }),
   verifyEmail: (email, code) => request('/auth/verify-email', { method: 'POST', body: { email, code } }),
+  resendCode: email => request('/auth/resend-code', { method: 'POST', body: { email } }),
   me: () => request('/auth/me'),
 
   getPrograms: () => request('/programs'),

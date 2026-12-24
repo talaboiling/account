@@ -85,6 +85,14 @@ export function StoreProvider({ children }) {
     }
   }, []);
 
+  const resendCode = useCallback(async email => {
+    try {
+      return await api.resendCode(email);
+    } catch (e) {
+      return { error: e.message };
+    }
+  }, []);
+
   // Every mutation follows the same shape: call the API, refresh the cache
   // so the UI reflects the persisted state, and surface failures via the
   // shared error banner instead of leaving the app looking unresponsive.
@@ -152,7 +160,7 @@ export function StoreProvider({ children }) {
     allNotifications: data.allNotifications,
 
     // Auth
-    login, logout, registerClient, verifyEmail,
+    login, logout, registerClient, verifyEmail, resendCode,
 
     // Reads — synchronous lookups over the cache above.
     getUserById: id => data.users.find(u => u.id === id),
@@ -175,7 +183,7 @@ export function StoreProvider({ children }) {
     markNotificationRead, markAllRead, createUser, uploadFile,
   }), [
     currentUser, bootstrapping, error, data,
-    login, logout, registerClient, verifyEmail,
+    login, logout, registerClient, verifyEmail, resendCode,
     submitApplication, acceptApplication, rejectApplication, attachDraftContract,
     uploadSignedContract, confirmSamplesReceived, uploadProtocol, setProcessingStatus,
     uploadFinalDocuments, startTour, updateTourWorkStatus, notifyTourSamplesSent,

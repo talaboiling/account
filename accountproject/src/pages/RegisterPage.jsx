@@ -1,5 +1,5 @@
 // src/pages/RegisterPage.jsx
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useStore } from '../context/StoreContext';
 import { useNavigate, Link } from 'react-router-dom';
 import { Input, Button, Alert } from '../components/ui';
@@ -14,6 +14,14 @@ export default function RegisterPage() {
   const [step, setStep] = useState('form'); // 'form' | 'verify'
   const [devCode, setDevCode] = useState('');
   const [code, setCode] = useState('');
+  const [cooldown, setCooldown] = useState(0);
+  const [info, setInfo] = useState('');
+
+  useEffect(() => {
+    if (cooldown <= 0) return undefined;
+    const t = setTimeout(() => setCooldown(c => c - 1), 1000);
+    return () => clearTimeout(t);
+  }, [cooldown]);
 
   const update = key => e => setForm(f => ({ ...f, [key]: e.target.value }));
 
@@ -23,8 +31,19 @@ export default function RegisterPage() {
     const res = await store.registerClient({ email, password, name, orgName, phone });
     setLoading(false);
     if (res.error) { setError(res.error); return; }
-    setDevCode(res.verificationCode);
+    setDevCode(res.verificationCode || '');
+    setCooldown(60);
     setStep('verify');
+  };
+
+  const handleResend = async () => {
+    setError(''); setInfo('');
+    const res = await store.resendCode(form.email);
+    if (res.error) { setError(res.error); return; }
+    setDevCode(res.verificationCode || '');
+    setCode('');
+    setCooldown(60);
+    setInfo('Новый код отправлен. Предыдущий код больше не действует.');
   };
 
   const handleVerify = async e => {
@@ -63,12 +82,21 @@ export default function RegisterPage() {
           ) : (
             <>
               <h2 className="auth-card__title">Подтверждение email</h2>
-              <Alert color="blue" text={`Код подтверждения отправлен на ${form.email}.`} />
+              <Alert
+                color="blue"
+                text={devCode
+                  ? 'Отправка писем не настроена: код показан ниже (демо-режим).'
+                  : `Мы отправили 6-значный код на ${form.email}. Он действует 15 минут. Если письма нет, проверьте папку «Спам».`}
+              />
               <form className="auth-card__form" onSubmit={handleVerify}>
-                <Input label="Код подтверждения" id="code" value={code} onChange={e => setCode(e.target.value)} placeholder="123456" required />
+                <Input label="Код подтверждения" id="code" value={code} onChange={e => setCode(e.target.value)} placeholder="123456" inputMode="numeric" autoComplete="one-time-code" required />
                 {error && <div className="auth-error">⚠️ {error}</div>}
+                {info && !error && <Alert color="green" text={info} />}
                 <Button type="submit" size="lg" disabled={loading} className="btn--full">
                   {loading ? '⏳ Проверяем...' : '→ Подтвердить'}
+                </Button>
+                <Button type="button" variant="ghost" disabled={cooldown > 0} onClick={handleResend} className="btn--full">
+                  {cooldown > 0 ? `Отправить код повторно через ${cooldown} с` : 'Отправить код повторно'}
                 </Button>
               </form>
             </>
@@ -77,7 +105,7 @@ export default function RegisterPage() {
         </div>
         {step === 'verify' && devCode && (
           <div className="demo-box">
-            <div className="demo-box__label">Демо-режим (письмо не отправляется реально)</div>
+            <div className="demo-box__label">Демо-режим: SMTP не настроен, письмо не отправлено</div>
             <div className="demo-box__btns">
               <div className="demo-btn" style={{ cursor: 'default' }}>Код: {devCode}</div>
             </div>

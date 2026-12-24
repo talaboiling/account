@@ -26,7 +26,8 @@ db.exec(`
   CREATE TABLE IF NOT EXISTS pending_verifications (
     email TEXT PRIMARY KEY,
     code TEXT NOT NULL,
-    created_at TEXT NOT NULL
+    created_at TEXT NOT NULL,
+    attempts INTEGER NOT NULL DEFAULT 0
   );
 
   CREATE TABLE IF NOT EXISTS programs (
@@ -112,5 +113,10 @@ db.exec(`
   CREATE INDEX IF NOT EXISTS idx_tours_manager ON tours(assigned_manager_id);
   CREATE INDEX IF NOT EXISTS idx_notif_targets_user ON notification_targets(user_id);
 `);
+
+const pvCols = db.prepare('PRAGMA table_info(pending_verifications)').all().map(c => c.name);
+if (!pvCols.includes('attempts')) {
+  db.exec('ALTER TABLE pending_verifications ADD COLUMN attempts INTEGER NOT NULL DEFAULT 0');
+}
 
 module.exports = db;

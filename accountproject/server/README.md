@@ -25,6 +25,9 @@ to a clean seeded state.
 |--------------|-----------------------------|-----------------------------------|
 | `PORT`       | `4001`                       | HTTP port                         |
 | `JWT_SECRET` | `dev-only-secret-change-me`  | Set a real secret in production   |
+| `DATA_DIR` / `UPLOAD_DIR` | `data` / `uploads` | Where the SQLite file and uploads live |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` | — | SMTP for verification emails (see the main README) |
+| `DEMO_SHOW_CODE` | — | `true` allows on-screen codes in production without SMTP |
 
 ## Architecture
 
@@ -49,7 +52,7 @@ to a clean seeded state.
 All endpoints are under `/api` and (except `/auth/*`) require
 `Authorization: Bearer <token>`.
 
-- **Auth**: `POST /auth/register`, `POST /auth/verify-email`,
+- **Auth**: `POST /auth/register`, `POST /auth/verify-email`, `POST /auth/resend-code`,
   `POST /auth/login`, `GET /auth/me`
 - **Programs**: `GET /programs`
 - **Users**: `GET /users`, `POST /users` (admin — creates an admin/manager
